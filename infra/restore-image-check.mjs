@@ -50,6 +50,12 @@ try {
   assert.equal(checkoutResponse.status, 201);
   const balanceSale = await checkoutResponse.json();
   assert.equal(balanceSale.total, 125); assert.equal(balanceSale.customer_balance_after_sale, 125);
+  const archivedPayment = randomUUID();
+  await query("insert into customer_payment(id,customer_id,amount,method,received_by,cancelled_at) values($1,$2,1,'cash',$3,now())", [archivedPayment,balanceCustomer,actor.userId]);
+  const originalIssueTimes=(await query('select issued_at::text from sale where id=$1 union all select issued_at::text from customer_payment where id=$2',[balanceSale.id,archivedPayment])).rows;
+  // Simulate insertion metadata from a cluster ahead of this one's xid counter.
+  await query("update sale set history_xid='18446744073709551614'::xid8 where id=$1",[balanceSale.id]);
+  await query("update customer_payment set history_xid='18446744073709551614'::xid8 where id=$1",[archivedPayment]);
   const original = await createManagedBackup(actor, 'restore-test');
   const scheduleSave = await fetch(base+'/admin/backup/schedule', {method:'PATCH',headers:{Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify({enabled:true,time:'03:00'})});
   assert.equal(scheduleSave.status,200);
@@ -115,6 +121,13 @@ try {
   assert.equal(Number(savedBalance.customer_balance_after_sale), 125);
   assert.equal(Number((await query('select current_balance from customer_financial_totals where customer_id=$1', [balanceCustomer])).rows[0].current_balance), 125);
   check('native backup restores immutable after-sale customer balance and effective selling price');
+  assert.deepEqual((await query('select issued_at::text from sale where id=$1 union all select issued_at::text from customer_payment where id=$2',[balanceSale.id,archivedPayment])).rows,originalIssueTimes);
+  await login();
+  for(const [resource,id] of [['sales',balanceSale.id],['payments',archivedPayment]]) {
+    const history=await fetch(base+`/lists/${resource}?customer_id=${balanceCustomer}`,{headers:{Cookie:cookie}});
+    assert.equal(history.status,200);assert.equal((await history.json()).items[0].id,id);
+  }
+  check('restore rebases foreign-cluster history membership and preserves real issue instants');
 
   // A backup that restores an audit fault forces the post-cutover rollback.
   await query(`create function fail_restore_audit() returns trigger language plpgsql as $$ begin

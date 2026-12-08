@@ -27,7 +27,9 @@ for (const name of ['store.compose.yml', 'Caddyfile', 'init.sql', 'empty.env']) 
 if (previous) await cp(path.join(upgradeBundle, 'init.sql'), path.join(temporary, 'init.sql'));
 // Move the release subnet as a whole, preserving its allocation policy and trusted proxy.
 const composeFile = path.join(temporary, 'store.compose.yml');
-await writeFile(composeFile, (await readFile(composeFile, 'utf8')).replaceAll('172.29.73.', '172.29.74.'));
+const subnetPrefix=process.env.POS_SMOKE_SUBNET_PREFIX ?? '172.29.74.';
+assert.match(subnetPrefix,/^(?:10|172|192)\.\d{1,3}\.\d{1,3}\.$/);
+await writeFile(composeFile, (await readFile(composeFile, 'utf8')).replaceAll('172.29.73.', subnetPrefix));
 // Dedicated project and loopback publication: never select the developer/store project.
 const project = 'pos-installer-smoke';
 const override = path.join(temporary, 'test.compose.yml');
@@ -75,7 +77,7 @@ try {
   if(previous){
     const upgradeScript=path.join(source,'test-upgrade-client.mjs');
     await run(process.execPath,[upgradeScript,'--before'],{env:childEnv,timeout:60000});
-    const oldSchema = await compose(['exec','-T','db','psql','-U','pos','-d','posdb','-At','-c',"select to_regclass('public.product_legacy_stock') is null and not exists (select 1 from information_schema.columns where table_schema='public' and table_name='product' and column_name='stock_version')"]);
+    const oldSchema = await compose(['exec','-T','db','psql','-U','pos','-d','posdb','-At','-c',"select not exists (select 1 from information_schema.columns where table_schema='public' and table_name='sale' and column_name='issued_at')"]);
     assert.equal(oldSchema,'t','Upgrade fixture already contains the new release schema');
     await compose(['exec','-T','api','node','dist/scripts/store-backup.js']);
     const contentSql="select id||':'||request_id||':'||encode(digest(content,'sha256'),'hex') from print_job order by id";
@@ -97,7 +99,7 @@ try {
     childEnv.POS_SMOKE_UPGRADED='true';
   }
   const migrations = await compose(['exec','-T','db','psql','-U','pos','-d','posdb','-At','-c',"select filename from schema_migrations order by filename"]);
-  for (const name of ['20261029_001_payment_cancellation.sql','20261029_002_legacy_customer_balances.sql','20261029_003_user_sellers.sql','20261030_001_pagination.sql','20261030_002_sale_customer_balance.sql','20261106_001_legacy_product_stock.sql','20261107_001_manual_stock_adjustments.sql']) assert.ok(migrations.split(/\r?\n/).includes(name),'Missing release migration: '+name);
+  for (const name of ['20261029_001_payment_cancellation.sql','20261029_002_legacy_customer_balances.sql','20261029_003_user_sellers.sql','20261030_001_pagination.sql','20261030_002_sale_customer_balance.sql','20261106_001_legacy_product_stock.sql','20261107_001_manual_stock_adjustments.sql','20261117_001_payment_analytics_metadata.sql','20261208_001_history_sync.sql']) assert.ok(migrations.split(/\r?\n/).includes(name),'Missing release migration: '+name);
   assert.equal(await compose(['exec','-T','db','psql','-U','pos','-d','posdb','-At','-c',"select permissions @> '[\"stock:adjust\"]'::jsonb from app_role where name='manager'"]),'t');
   assert.equal(await compose(['exec','-T','db','psql','-U','pos','-d','posdb','-At','-c',"select count(*) from pg_trigger where not tgisinternal and tgname in ('stock_movement_version','legacy_stock_version','manual_stock_audit_immutable','manual_stock_audit_no_truncate')"]),'4');
   assert.match(await compose(['exec','-T','api','7zz','i']),/7-Zip/);

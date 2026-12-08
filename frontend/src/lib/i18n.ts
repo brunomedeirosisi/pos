@@ -323,6 +323,7 @@ export const resources = {
         editTitle: "Edit group",
       },
       paymentsDashboard: paymentDashboardEn,
+      historySync: { label: "History synchronization", synced: "Synchronized", refreshing: "Updating…", disconnected: "Connection interrupted", reconnecting: "Trying to reconnect…", updates: "Updates available — show latest", newRecords_one: "{{count}} new record available — show latest", newRecords_other: "{{count}} new records available — show latest", unknownTime: "time unavailable" },
       customerPortfolio: {
         description: "Customer portfolio and financial overview.",
         indicators: "Customer portfolio indicators",
@@ -1137,6 +1138,7 @@ export const resources = {
         editTitle: "Editar grupo",
       },
       paymentsDashboard: paymentDashboardPt,
+      historySync: { label: "Sincronização do histórico", synced: "Sincronizado", refreshing: "Atualizando…", disconnected: "Conexão interrompida", reconnecting: "Tentando reconectar…", updates: "Atualizações disponíveis — ver mais recentes", newRecords_one: "{{count}} novo registro disponível — ver mais recentes", newRecords_other: "{{count}} novos registros disponíveis — ver mais recentes", unknownTime: "horário não informado" },
       customerPortfolio: {
         description: "Consulte a carteira de clientes e sua situação financeira.",
         indicators: "Indicadores da carteira de clientes",

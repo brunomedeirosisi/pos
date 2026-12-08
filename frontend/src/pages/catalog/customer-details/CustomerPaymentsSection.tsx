@@ -1,6 +1,8 @@
 import { hasValidDateFilters } from "../../../utils/date";
 import { DateInput } from "../../../components/ui/DateInput";
 import { ListPagination } from "../../../components/ui/Pagination";
+import { HistorySyncStatus } from "../../../components/ui/HistorySyncStatus";
+import { HistoryDate } from "../../../components/ui/HistoryDate";
 import type { ListControls } from "../../../hooks/useListQuery";
 import React from "react";
 import type { TFunction } from "i18next";
@@ -16,7 +18,6 @@ import type {
 import {
   defaultPaymentFilters,
   formatCurrency,
-  formatDate,
   paymentMethodFilterOptions,
   paymentMethodOptions,
 } from "./constants";
@@ -130,7 +131,7 @@ export function CustomerPaymentsSection(
 
     return payments.map((payment) => (
       <tr key={payment.id}>
-        <td>{formatDate(payment.payment_date)}</td>
+        <td><HistoryDate date={payment.payment_date} issuedAt={payment.issued_at} timeZone={props.controls.timeZone} /></td>
         <td>{formatCurrency(payment.amount)}</td>
         <td>
           {payment.received_by_name ?? "-"}
@@ -161,6 +162,7 @@ export function CustomerPaymentsSection(
       <div className="card">
         <div className="card-header">
           <h3>{t("customers.paymentHistory")}</h3>
+          <HistorySyncStatus sync={props.controls.sync} />
           {canWriteCatalog && (
             <button
               type="button"

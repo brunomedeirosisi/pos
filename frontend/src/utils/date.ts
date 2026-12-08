@@ -123,6 +123,7 @@ export function formatDateTimeDdMmYyyy(
   value: string | null | undefined,
   fallback = "-",
   timeZone?: string,
+  seconds = false,
 ): string {
   if (!value) {
     return fallback;
@@ -146,6 +147,7 @@ export function formatDateTimeDdMmYyyy(
       year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
+      ...(seconds ? { second: "2-digit" as const } : {}),
       hourCycle: "h23",
     }).formatToParts(parsed);
     const get = (type: Intl.DateTimeFormatPartTypes) =>
@@ -159,10 +161,10 @@ export function formatDateTimeDdMmYyyy(
       " " +
       get("hour") +
       ":" +
-      get("minute")
+      get("minute") + (seconds ? ":" + get("second") : "")
     );
   }
-  return `${formatDdMmYyyy(parsed)} ${pad2(parsed.getHours())}:${pad2(parsed.getMinutes())}`;
+  return `${formatDdMmYyyy(parsed)} ${pad2(parsed.getHours())}:${pad2(parsed.getMinutes())}${seconds ? ":" + pad2(parsed.getSeconds()) : ""}`;
 }
 
 export function getTodayIsoDate(referenceDate = new Date()): string {

@@ -73,6 +73,7 @@ export type PaginationMetaDto = {
 };
 
 export type CustomerPaymentDto = {
+  issued_at?: string | null;
   id: string;
   amount: number;
   payment_date: string | null;

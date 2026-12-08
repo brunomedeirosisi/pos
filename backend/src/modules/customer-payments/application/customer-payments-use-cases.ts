@@ -39,6 +39,7 @@ export function mapPaymentRecord(row: CustomerPaymentRecord): CustomerPaymentDto
   return {
     id: row.id,
     amount: toNumber(row.amount),
+    issued_at: row.issued_at ?? null,
     payment_date: toDateOnly(row.payment_date),
     method: (row.method as PaymentMethodFilterValue) ?? 'cash',
     reference: row.reference ?? null,

@@ -137,6 +137,7 @@ export type CustomerPaymentMethod =
   "cash" | "card" | "bank" | "other" | "legacy";
 
 export type CustomerPayment = {
+  issued_at?: string | null;
   id: string;
   amount: number;
   payment_date: string | null;
@@ -254,6 +255,7 @@ export type CustomerPaymentHistoryReport = {
 };
 
 export type CustomerSale = {
+  issued_at?: string | null;
   id: string;
   emission_date: string | null;
   order_number: string | null;

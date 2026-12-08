@@ -1,3 +1,5 @@
+import { HistorySyncStatus } from "../components/ui/HistorySyncStatus";
+import { HistoryDate } from "../components/ui/HistoryDate";
 import { DateInput } from "../components/ui/DateInput";
 import { useListQuery, useListState } from "../hooks/useListQuery";
 import { ListPagination } from "../components/ui/Pagination";
@@ -10,7 +12,7 @@ import type { Sale, SaleStatus } from "../types/sales";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { useToast } from "../components/ui/ToastProvider";
 import { useHasPermission } from "../store/auth";
-import { formatDateDdMmYyyy } from "../utils/date";
+
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { useSaleReceiptActions } from "../hooks/useSaleReceiptActions";
 import { formatCurrencyBrl } from "../utils/number";
@@ -65,6 +67,8 @@ export function SalesListPage(): JSX.Element {
   const salesQuery = useListQuery<Sale>({
     queryKey: ["sales", debouncedFilters],
     resource: "sales",
+    live: true,
+    paused: Boolean(saleToCancel) || isPrinting,
     filters: cleanFilters(debouncedFilters),
     enabled: canReadSales,
   });
@@ -237,6 +241,7 @@ export function SalesListPage(): JSX.Element {
         </div>
       </div>
 
+      <HistorySyncStatus sync={salesQuery.sync} />
       <div className="table-wrapper">
         <table className="table">
           <thead>
@@ -279,7 +284,7 @@ export function SalesListPage(): JSX.Element {
               )}
             {sales.map((sale) => (
               <tr key={sale.id}>
-                <td>{formatDateDdMmYyyy(sale.emission_date)}</td>
+                <td><HistoryDate date={sale.emission_date} issuedAt={sale.issued_at} timeZone={salesQuery.timeZone} /></td>
                 <td>{getSalePrimaryItemName(sale)}</td>
                 <td>
                   {sale.customer_name ??

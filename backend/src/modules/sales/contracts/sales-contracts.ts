@@ -60,6 +60,7 @@ export type SaleDto = {
   seller_name?: string | null;
   payment_term_name?: string | null;
   id: string;
+  issued_at?: string | null;
   emission_date: string;
   paid_at: string | null;
   order_number: string | null;

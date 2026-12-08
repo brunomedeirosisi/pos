@@ -1,5 +1,7 @@
 # Data da venda / Sale date
 
+Os históricos passaram a mostrar também o instante real conhecido, com segundos, sem alterar a data comercial escolhida. Vendas retroativas/legadas sem horário confiável continuam com data e indicação de horário não informado. A migration e a sincronização entre sessões estão descritas em [históricos cronológicos](history-synchronization.md).
+
 O formulário de vendas (PDV) possui **Data da venda**, usando o componente compartilhado `DateInput` empregado nos filtros e recebimentos, com exibição fixa **DD/MM/YYYY**. A sugestão inicial é hoje no calendário local do terminal. O usuário pode selecionar uma data anterior; datas futuras não são aceitas.
 
 A data aparece no resumo antes da confirmação. O campo é obrigatório, informa erros em PT-BR/EN e fica bloqueado durante o envio. Uma falha mantém a data e o carrinho para nova tentativa; após sucesso, a próxima venda recebe a sugestão de hoje. Se a tela ficar aberta na virada do dia ou voltar a receber foco, a sugestão é atualizada sem substituir uma escolha manual.

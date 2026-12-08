@@ -5,7 +5,7 @@ import type { CustomerPaymentRecord } from './customer-payments-repository.js';
 
 export type PaymentHistoryRecord = CustomerPaymentRecord & { customer_id: string; customer_name: string };
 
-const fields = `p.id, p.customer_id, c.name as customer_name, p.amount, p.payment_date,
+const fields = `p.id, p.customer_id, c.name as customer_name, p.amount, p.issued_at::text as issued_at, p.payment_date,
   p.method, p.reference, p.notes, p.received_by, u.full_name as received_by_name,
   p.source, p.created_at, p.cancelled_at, p.cancelled_by,
   actor.full_name as cancelled_by_name, p.cancellation_reason`;
@@ -35,11 +35,11 @@ export class PgPaymentHistoryRepository {
          select ${fields} ${joins} ${conditions.length ? `where ${conditions.join(' and ')}` : ''}
        ), totals as (select count(*)::int as total_items from filtered),
        paged as (
-         select * from filtered order by payment_date desc, created_at desc, id desc
+         select * from filtered order by payment_date desc, issued_at::timestamptz desc nulls last, id desc
          limit $${params.length - 1} offset $${params.length}
        )
        select paged.*, totals.total_items from totals left join paged on true
-       order by paged.payment_date desc, paged.created_at desc, paged.id desc`,
+       order by paged.payment_date desc, paged.issued_at::timestamptz desc nulls last, paged.id desc`,
       params
     );
     return { payments: rows.filter((row) => row.id), totalItems: rows[0]?.total_items ?? 0 };

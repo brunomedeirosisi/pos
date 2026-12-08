@@ -83,6 +83,10 @@ if (process.argv.includes('--verify')) {
   assert.equal(product.current_stock,20);
   const sales = await Promise.all(cookies.map(async cookie => (await (await request('/sales', { cookie, status: 201, body: { payment_method: 'cash', amount_paid: 10, items: [{ product_id: product.id, quantity: 1 }] } })).json()).id));
   assert.notEqual(sales[0], sales[1]);
+  const history=await (await request('/lists/sales?pageSize=1',{cookie:cookies[0]})).json();
+  assert.equal(typeof history.historySnapshot,'string');assert.equal(typeof history.timeZone,'string');assert.ok(history.items[0].issued_at);
+  const stable=await (await request('/lists/sales?pageSize=1&page=2&historySnapshot='+encodeURIComponent(history.historySnapshot),{cookie:cookies[1]})).json();
+  assert.equal(stable.historySnapshot,history.historySnapshot);assert.notEqual(stable.items[0].id,history.items[0].id);
   const beforeStock = await (await request('/products/'+product.id,{cookie:cookies[0]})).json();
   assert.equal(beforeStock.current_stock,18);
   const adjustment = {request_id:randomUUID(),expected_version:beforeStock.stock_version,new_quantity:25,reason:'Synthetic installer inventory verification'};

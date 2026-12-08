@@ -1,5 +1,7 @@
 # Paginação das listagens / List pagination
 
+Históricos financeiros agora reutilizam um recorte de inserções durante a navegação, com atualização automática e aviso de novos registros. Mudanças que alterariam a composição de uma página antiga aguardam a ação do operador. Veja [sincronização dos históricos](history-synchronization.md) para `historySnapshot`, contagens, horários desconhecidos e limites do recorte.
+
 Seletores de registros usam agora [rolagem infinita](infinite-selects.md), sem controles internos de página. As regras de navegação paginada abaixo continuam aplicáveis às tabelas, históricos e listagens convencionais.
 
 Todas as listagens navegáveis usam os mesmos controles: primeira, anterior, próxima e última página, acesso direto pelo número, tamanho de página (10, 25, 50 ou 100), intervalo de registros e página atual/total. Os textos estão disponíveis em PT-BR e EN. A primeira página é 1; uma consulta vazia apresenta 0–0 registros e página 1 de 1.

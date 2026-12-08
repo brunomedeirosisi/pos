@@ -39,6 +39,7 @@ export type SaleRecord = {
   seller_name?: string | null;
   payment_term_name?: string | null;
   id: string;
+  issued_at?: string | null;
   emission_date: string;
   paid_at: string | null;
   order_number: string | null;
@@ -258,6 +259,7 @@ export function mapSale(
 
   return {
     id: row.id,
+    issued_at: row.issued_at ?? null,
     emission_date: row.emission_date,
     paid_at: getSalePaidAt(row),
     order_number: row.order_number,

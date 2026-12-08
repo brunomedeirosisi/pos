@@ -286,6 +286,7 @@ router.get(
     const { rows } = await query<{
       id: string;
       emission_date: string | Date;
+      issued_at: string | null;
       order_number: string | null;
       total: string | number | null;
       pending_amount: string | number | null;
@@ -296,6 +297,7 @@ router.get(
     }>(
       `select
          s.id,
+         s.issued_at::text as issued_at,
          s.emission_date,
          s.order_number,
          s.total,
@@ -324,7 +326,7 @@ router.get(
          where si.sale_id = s.id
        ) as items_agg on true
        where s.customer_id = $1 and s.status != 'draft'
-       order by s.emission_date desc, s.id desc
+       order by s.emission_date desc, s.issued_at desc nulls last, s.id desc
        limit $2
        offset $3`,
       [req.params.id, pagination.limit, pagination.offset]
@@ -333,6 +335,7 @@ router.get(
     const formatted = rows.map((row) => ({
       id: row.id,
       emission_date: toDateOnly(row.emission_date),
+      issued_at: row.issued_at,
       order_number: row.order_number ?? null,
       total: toNumber(row.total),
       pending_amount: row.pending_amount == null ? null : toNumber(row.pending_amount),

@@ -79,7 +79,10 @@ services:
       - backups:/var/backups/pos
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_HISTORY_POLL_INTERVAL_MS: ${VITE_HISTORY_POLL_INTERVAL_MS:-15000}
     restart: unless-stopped
     environment:
       VITE_API_BASE: ${VITE_API_BASE:-/api/v1}

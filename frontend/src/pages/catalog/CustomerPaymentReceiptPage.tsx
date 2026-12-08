@@ -91,24 +91,32 @@ export function CustomerPaymentReceiptPage(): JSX.Element {
             )}
           </div>
         )}
-        <div className="printable-header">
+        <div className="printable-header payment-receipt-header">
           <div>
             <h2>{company.name}</h2>
             <p className="print-hidden">{company.address}</p>
             <p className="print-hidden">{t('customers.companyTaxId', { taxId: company.tax_id })}</p>
           </div>
-          <div className="text-right">
-            <div className="receipt-code">{payment.code}</div>
-            <div>
-              {t('customers.paymentDate')}: {formatDateDdMmYyyy(payment.payment_date)}
-            </div>
-            <div>
-              {t('customers.paymentDateTime')}: {formatDateTimeDdMmYyyy(payment.created_at)}
-            </div>
-            <div>
-              {t('customers.generatedAt')}: {formatDateTimeDdMmYyyy(generated_at)}
-            </div>
-          </div>
+          <table className="payment-receipt-metadata">
+            <tbody>
+              <tr>
+                <th scope="row">{t('customers.printReceipt')}</th>
+                <td className="receipt-code">{payment.code}</td>
+              </tr>
+              <tr className="print-hidden">
+                <th scope="row">{t('customers.paymentDate')}</th>
+                <td>{formatDateDdMmYyyy(payment.payment_date)}</td>
+              </tr>
+              <tr>
+                <th scope="row">{t('customers.paymentDateTime')}</th>
+                <td>{formatDateTimeDdMmYyyy(payment.created_at)}</td>
+              </tr>
+              <tr className="print-hidden">
+                <th scope="row">{t('customers.generatedAt')}</th>
+                <td>{formatDateTimeDdMmYyyy(generated_at)}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
         <div className="printable-section">
@@ -124,7 +132,7 @@ export function CustomerPaymentReceiptPage(): JSX.Element {
         </div>
 
         <div className="receipt-grid">
-          <div>
+          <div className="print-hidden">
             <strong>{t('customers.paymentAmount')}</strong>
             <div>{formatCurrency(payment.amount)}</div>
           </div>
@@ -132,7 +140,7 @@ export function CustomerPaymentReceiptPage(): JSX.Element {
             <strong>{t('customers.paymentMethod')}</strong>
             <div>{paymentMethodLabels[payment.method]}</div>
           </div>
-          <div>
+          <div className="print-hidden">
             <strong>{t('customers.paymentReceivedBy')}</strong>
             <div>{payment.received_by_name ?? '-'}</div>
           </div>

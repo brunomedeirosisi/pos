@@ -118,7 +118,8 @@ describe.each(["pt-BR", "en"])(
     it("shows the original calendar date without an artificial hour in sales history", async () => {
       await i18n.changeLanguage(locale);
       const html = render("list");
-      expect(html).toContain("<td>04/11/2018</td>");
+      expect(html).toContain("<td>04/11/2018 <small>");
+      expect(html).toContain(i18n.t("historySync.unknownTime"));
       expect(html).not.toContain("03/11/2018");
       expect(html).not.toContain("21:00");
       expect(html).not.toContain("00:00");

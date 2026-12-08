@@ -163,6 +163,7 @@ export class PgSalesRepository implements SalesRepository {
       `with sale_page as (
          select
            s.id,
+           s.issued_at::text as issued_at,
            s.emission_date,
            s.paid_at,
            s.order_number,
@@ -184,12 +185,13 @@ export class PgSalesRepository implements SalesRepository {
            s.cancellation_reason
          from sale s
          ${whereClause}
-         order by s.emission_date desc, s.id desc
+         order by s.emission_date desc, s.issued_at desc nulls last, s.id desc
          limit $${limitParam}
          offset $${offsetParam}
        )
        select
          sp.id,
+         sp.issued_at,
          sp.emission_date,
          sp.paid_at,
          sp.order_number,
@@ -227,6 +229,7 @@ export class PgSalesRepository implements SalesRepository {
        left join product p on p.id = si.product_id
        group by
          sp.id,
+         sp.issued_at,
          sp.emission_date,
          sp.paid_at,
          sp.order_number,
@@ -246,7 +249,7 @@ export class PgSalesRepository implements SalesRepository {
          sp.source_key,
          sp.cancelled_at,
          sp.cancellation_reason
-       order by sp.emission_date desc, sp.id desc`,
+       order by sp.emission_date desc, sp.issued_at::timestamptz desc nulls last, sp.id desc`,
       params,
     );
 
@@ -310,7 +313,7 @@ export class PgSalesRepository implements SalesRepository {
            store_id
          )
          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'completed',$13,$14,$15,$16)
-         returning id, emission_date, paid_at, order_number, seller_id, customer_id, payment_term_id, payment_method, amount_paid, change_amount, customer_balance_after_sale, subtotal, discount, total, status, source, source_key, cancelled_at, cancellation_reason`,
+         returning id, issued_at::text, emission_date, paid_at, order_number, seller_id, customer_id, payment_term_id, payment_method, amount_paid, change_amount, customer_balance_after_sale, subtotal, discount, total, status, source, source_key, cancelled_at, cancellation_reason`,
         [
           command.emissionDate,
           command.paidAt,
@@ -388,6 +391,7 @@ export class PgSalesRepository implements SalesRepository {
     const { rows } = await query<SaleReceiptRecord>(
       `select
          s.id,
+         s.issued_at::text as issued_at,
          s.emission_date,
          s.paid_at,
          s.order_number,
@@ -507,7 +511,7 @@ export class PgSalesRepository implements SalesRepository {
              cancellation_reason = coalesce($2, cancellation_reason)
          where id = $1
            and status <> 'cancelled'
-         returning id, emission_date, paid_at, order_number, seller_id, customer_id, payment_term_id, payment_method, amount_paid, change_amount, customer_balance_after_sale, subtotal, discount, total, status, source, source_key, cancelled_at, cancellation_reason`,
+         returning id, issued_at::text, emission_date, paid_at, order_number, seller_id, customer_id, payment_term_id, payment_method, amount_paid, change_amount, customer_balance_after_sale, subtotal, discount, total, status, source, source_key, cancelled_at, cancellation_reason`,
         [id, reason],
         client,
       );

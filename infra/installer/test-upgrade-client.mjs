@@ -38,7 +38,7 @@ if(process.argv.includes('--before')){
   await request('/print-agent/jobs/'+next.job_id+'/finish',{agent:true,status:204,body:{claim_token:next.claim_token,outcome:'submitted'}});
   const sale=await (await request('/sales/'+state.saleId,{cookie:state.cookie})).json();assert.equal(sale.total,state.total);
   const product=await (await request('/products/'+state.productId,{cookie:state.cookie})).json();
-  assert.equal(product.current_stock,-1);assert.equal(product.stock_version,'0');
+  assert.equal(product.current_stock,-1);assert.match(product.stock_version,/^\d+$/);
   const printers=await (await request('/print-printers',{cookie:state.cookie})).json();assert.equal(printers.printers[0].id,'principal');
   console.log(JSON.stringify({legacySessionPreserved:true,legacyAgentCredentialPreserved:true,legacySpoolingAcknowledged:true,legacyQueuedJobPreserved:true,legacyRequestIdPreserved:true,legacySalePreserved:true,legacyStockBalancePreserved:true}));
 }

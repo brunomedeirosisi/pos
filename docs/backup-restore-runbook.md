@@ -58,4 +58,6 @@ Restoration is disabled by default and requires `ENABLE_DATABASE_RESTORE=true`, 
 
 A successful restoration replaces current data and revokes sessions: sign in again with an account from the restored backup. A rollback preserves the previous database and is shown as a failed restoration with an operation reference and recovery filename. Pending imports from the restored point are stopped and require a new explicit submission.
 
+Managed restoration also rebases the insertion transaction metadata used for financial-history pagination to the destination PostgreSQL cluster, preserving real issue timestamps and financial values. Discard previous navigation tokens after restoring. External restores/copies must rebase this metadata before reopening sessions; see [history synchronization deployment](history-synchronization.md#implantação-recuperação-e-seed).
+
 The durable recovery journal and maintenance fence live outside `public`. If a process is interrupted during cutover, startup recovers the snapshot before admitting work. If recovery cannot finish, preserve all volumes/files and request technical recovery; do not clear the fence manually. Foreign backups or disaster recovery after loss of provenance require an isolated, supervised procedure.

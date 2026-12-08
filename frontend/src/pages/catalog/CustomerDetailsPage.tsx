@@ -19,6 +19,7 @@ import { useToast } from "../../components/ui/ToastProvider";
 import { useHasPermission } from "../../store/auth";
 import { parseLocaleNumericInput } from "../../utils/number";
 import { getTodayIsoDate } from "../../utils/date";
+import { historyAccessDenied } from "../../hooks/useHistorySync";
 import { CustomerPaymentsSection } from "./customer-details/CustomerPaymentsSection";
 import { CustomerSalesSection } from "./customer-details/CustomerSalesSection";
 import { CustomerSummarySection } from "./customer-details/CustomerSummarySection";
@@ -101,6 +102,8 @@ export function CustomerDetailsPage(): JSX.Element {
   const paymentsQuery = useListQuery<CustomerPayment>({
     queryKey: ["customer-payments", id, normalizedPaymentFilters],
     resource: "customer-payments",
+    live: true,
+    paused: isPaymentModalOpen,
     stateKey: `customer-${id}-payments`,
     filters: { customer_id: id, ...normalizedPaymentFilters },
     enabled: Boolean(id) && canReadCatalog,
@@ -109,6 +112,8 @@ export function CustomerDetailsPage(): JSX.Element {
   const salesQuery = useListQuery<CustomerSale>({
     queryKey: ["customer-sales", id],
     resource: "customer-sales",
+    live: true,
+    paused: isPaymentModalOpen,
     filters: { customer_id: id },
     stateKey: `customer-${id}-sales`,
     enabled: Boolean(id) && canReadSales,
@@ -295,7 +300,7 @@ export function CustomerDetailsPage(): JSX.Element {
     setSearchParams,
   ]);
 
-  if (!canReadCatalog) {
+  if (!canReadCatalog || historyAccessDenied(paymentsQuery.error)) {
     return (
       <div className="card">
         <button
@@ -336,6 +341,7 @@ export function CustomerDetailsPage(): JSX.Element {
       <CustomerSalesSection
         customerId={id!}
         paymentFilters={normalizedPaymentFilters}
+        paused={isPaymentModalOpen}
         salesControls={salesQuery}
         paymentsControls={paymentsQuery}
         t={t}

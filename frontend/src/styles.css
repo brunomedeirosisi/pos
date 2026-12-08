@@ -1177,6 +1177,35 @@ textarea:disabled {
   margin-bottom: 10px;
 }
 
+.payment-receipt-header {
+  display: block;
+}
+
+.payment-receipt-metadata {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 4px;
+}
+
+.payment-receipt-metadata th,
+.payment-receipt-metadata td {
+  padding: 1px 0;
+  vertical-align: top;
+}
+
+.payment-receipt-metadata th {
+  width: 1%;
+  padding-right: 8px;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.payment-receipt-metadata td {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
 .printable-section {
   margin-bottom: 16px;
 }
@@ -1524,6 +1553,21 @@ textarea:disabled {
 
   .printable-header h2 {
     font-weight: 700;
+  }
+
+  .payment-receipt-header {
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+
+  .payment-receipt-header h2 {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  .payment-receipt-metadata {
+    font-size: 0.8125rem;
+    line-height: 1.35;
   }
 
   body {

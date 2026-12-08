@@ -9,6 +9,8 @@ COPY vite.config.ts ./vite.config.ts
 COPY index.html ./index.html
 COPY public ./public
 COPY src ./src
+ARG VITE_HISTORY_POLL_INTERVAL_MS=15000
+ENV VITE_HISTORY_POLL_INTERVAL_MS=$VITE_HISTORY_POLL_INTERVAL_MS
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03 AS runner

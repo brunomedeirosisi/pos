@@ -217,6 +217,10 @@ async function completeRestoredDatabase(operationId: string, status: string): Pr
   await restoreBackupCatalog();
   if (status === 'completed') {
     await query('delete from auth_session');
+    // Transaction IDs belong to the restored PostgreSQL cluster. Rebase only
+    // pagination membership; financial dates/amounts and issue instants survive.
+    await query('update sale set history_xid=pg_current_xact_id()');
+    await query('update customer_payment set history_xid=pg_current_xact_id()');
     await query(`update system_legacy_import set status='failed', finished_at=now(), current_stage=null,
       error_message='Import interrupted by database restoration; submit a new import after reviewing the restored data'
       where status in ('queued', 'running', 'retrying')`);

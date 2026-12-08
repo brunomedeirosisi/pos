@@ -34,6 +34,10 @@ paths:
         Customer lists optionally accept includeBalance=true for admin/manager profiles with catalog:read;
         this adds signed current_balance and enables numeric sorting by current_balance. Other profiles receive 403.
         Without the opt-in, the existing customer list and selector contract does not expose these balances.
+        Financial histories order by business date, known issued_at (full timestamp precision, nulls last), then UUID.
+        Histories return historySnapshot, pendingItems and the database timeZone. Reuse historySnapshot while paging
+        to exclude later insertions, including transactions that commit late. Omit it to include the latest records.
+        Statuses and authorization remain current; this token does not keep a database transaction open.
       parameters:
         - in: path
           name: resource
@@ -73,6 +77,10 @@ paths:
         - { $ref: "#/components/parameters/ListPageSize" }
         - { $ref: "#/components/parameters/ListSortBy" }
         - { $ref: "#/components/parameters/ListSortOrder" }
+        - in: query
+          name: historySnapshot
+          description: Opaque snapshot returned by financial histories; retain only within the same filtered navigation.
+          schema: { type: string, maxLength: 10000 }
         - { in: query, name: search, schema: { type: string, maxLength: 200 } }
         - { in: query, name: id, schema: { type: string, format: uuid } }
         - {
@@ -2463,6 +2471,16 @@ components:
       type: object
       required: [items, pagination]
       properties:
+        historySnapshot:
+          type: string
+          description: Financial histories only; insertion membership snapshot, not an authorization token.
+        pendingItems:
+          type: integer
+          minimum: 0
+          description: Matching committed insertions outside the supplied history snapshot.
+        timeZone:
+          type: string
+          description: Financial histories only; IANA database/store timezone for displaying known issue times.
         items:
           type: array
           maxItems: 100
@@ -2897,6 +2915,11 @@ components:
     CustomerPayment:
       type: object
       properties:
+        issued_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Known issue instant; null for imported or backdated date-only records.
         id:
           type: string
           format: uuid
@@ -3257,6 +3280,7 @@ components:
     CustomerSale:
       type: object
       properties:
+        issued_at: { type: string, format: date-time, nullable: true }
         id:
           type: string
           format: uuid
@@ -3378,6 +3402,11 @@ components:
     Sale:
       type: object
       properties:
+        issued_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Known issue instant; null for imported or backdated date-only records.
         id:
           type: string
           format: uuid

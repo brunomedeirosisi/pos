@@ -20,6 +20,8 @@ Checkout money and quantity precision: [phase-three implementation and remaining
 
 Sale date selection, validation and calendar/timezone rules: [sale date guide](docs/sale-date.md).
 
+Chronological sales/payment histories, automatic synchronization across sessions, stable pagination, PT-BR/EN and deployment: [history synchronization](docs/history-synchronization.md).
+
 Automatic checkout seller and individual user links inside permission roles: [user seller guide](docs/user-sellers.md).
 
 Legacy import isolation: [phase-two implementation and remaining work](docs/technical-audit/10-fase-dois-primeiro-corte.md).
@@ -40,13 +42,14 @@ O instalador oferece **Nuvem**, com ou sem impressora Windows, para conectar os 
 - [Impressoras por caixa e evidências da evolução](docs/technical-audit/24-impressoras-por-caixa.md)
 - [Implementação e evidências do Modo Nuvem](docs/technical-audit/26-instalador-nuvem.md)
 - [Pacotes store.5: estoque, atualização e evidências](docs/technical-audit/29-atualizacao-instaladores-store5.md)
+- [Pacotes store.6: históricos, pagamentos e evidências](docs/technical-audit/30-atualizacao-instaladores-store6.md)
 
 Para gerar o pacote no Windows com Docker Linux/amd64:
 
 ```powershell
-./infra/installer/Build-Installer.ps1 -Version '1.0.0-store.5' -CompatibleFrom '1.0.0-store.4'
+./infra/installer/Build-Installer.ps1 -Version '1.0.0-store.6' -CompatibleFrom '1.0.0-store.5'
 # Cliente Nuvem: Windows, sem Docker no build ou nos caixas
-./infra/installer/Build-CloudInstaller.ps1 -Version '1.0.0-store.5'
+./infra/installer/Build-CloudInstaller.ps1 -Version '1.0.0-store.6'
 ```
 
 Distribua o ZIP inteiro de `artifacts/POS-Loja-<versão>.zip` por canal confiável com seu SHA256. Extraia e abra `Instalar-POS.exe` no Caixa 1. O instalador gera `Terminal-POS` para o Caixa 2. A inicialização automática ocorre após login na conta Windows da instalação. Consulte os guias para os pré-requisitos de rede, Docker, impressora e backup externo e os gates de produto ainda pendentes antes de vendas reais.

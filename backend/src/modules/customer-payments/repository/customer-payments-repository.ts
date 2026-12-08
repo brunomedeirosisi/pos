@@ -18,6 +18,7 @@ export type CustomerIdentityRecord = {
 };
 
 export type CustomerPaymentRecord = {
+  issued_at?: string | null;
   id: string;
   amount: string | number;
   payment_date: string | Date | null;
@@ -171,7 +172,7 @@ export class PgCustomerPaymentsRepository implements CustomerPaymentsRepository 
          select
            p.id,
            p.amount,
-           p.payment_date,
+           p.issued_at::text as issued_at, p.payment_date,
            p.method,
            p.reference,
            p.notes,
@@ -192,13 +193,14 @@ export class PgCustomerPaymentsRepository implements CustomerPaymentsRepository 
        paged as (
          select *
          from filtered
-         order by payment_date ${orderDirection}, created_at ${orderDirection}, id ${orderDirection}
+         order by payment_date ${orderDirection}, issued_at::timestamptz ${orderDirection} nulls last, id ${orderDirection}
          limit $${limitParam}
          offset $${offsetParam}
        )
        select
          paged.id,
          paged.amount,
+         paged.issued_at,
          paged.payment_date,
          paged.method,
          paged.reference,
@@ -212,7 +214,7 @@ export class PgCustomerPaymentsRepository implements CustomerPaymentsRepository 
        from agg
        left join paged on true
        order by paged.payment_date ${orderDirection} nulls last,
-                paged.created_at ${orderDirection} nulls last,
+                paged.issued_at::timestamptz ${orderDirection} nulls last,
                 paged.id ${orderDirection} nulls last`,
       params,
       client
@@ -274,7 +276,7 @@ export class PgCustomerPaymentsRepository implements CustomerPaymentsRepository 
       `select
          p.id,
          p.amount,
-         p.payment_date,
+         p.issued_at::text as issued_at, p.payment_date,
          p.method,
          p.reference,
          p.notes,

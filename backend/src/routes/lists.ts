@@ -63,6 +63,7 @@ type Config = {
   conditions?: string[];
   itemExpression?: string;
   tieBreaker?: string;
+  history?: boolean;
   map?: (row: Record<string, any>) => unknown;
 };
 
@@ -86,7 +87,7 @@ const saleSql = `select s.*, seller.name as seller_name, c.name as customer_name
     where si.sale_id=s.id) as items
   from sale s left join seller on seller.id=s.seller_id left join customer c on c.id=s.customer_id
   left join payment_term pt on pt.id=s.payment_term_id`;
-const paymentSql = `select p.id,p.customer_id,c.name as customer_name,p.amount,p.payment_date,p.method,
+const paymentSql = `select p.issued_at,p.history_xid,p.id,p.customer_id,c.name as customer_name,p.amount,p.payment_date,p.method,
   p.reference,p.notes,p.received_by,u.full_name as received_by_name,p.source,p.created_at,
   p.cancelled_at,p.cancelled_by,actor.full_name as cancelled_by_name,p.cancellation_reason
   from customer_payment p join customer c on c.id=p.customer_id
@@ -107,6 +108,8 @@ const sales: Config = {
     total: "total",
     order_number: "order_number",
   },
+  history: true,
+  tieBreaker: "issued_at desc nulls last,id",
   defaultSort: "emission_date",
   defaultOrder: "desc",
   map: (row) => ({
@@ -130,6 +133,8 @@ const payments: Config = {
     amount: "amount",
     created_at: "created_at",
   },
+  history: true,
+  tieBreaker: "issued_at desc nulls last,id",
   defaultSort: "payment_date",
   defaultOrder: "desc",
   map: (row) => ({
@@ -189,15 +194,16 @@ const configs: Record<string, Config> = {
     permissions: ["catalog:read"],
     required: ["customer_id"],
     filters: { customer_id: "customer_id =" },
-    sql: `select id,customer_id,emission_date as activity_date,'sale'::text as kind,null::date as payment_date,null::text as method
+    sql: `select id,customer_id,issued_at,history_xid,emission_date as activity_date,'sale'::text as kind,null::date as payment_date,null::text as method
       from sale where status!='draft' union all
-      select id,customer_id,coalesce(payment_date,created_at::date),'payment',payment_date,method
+      select id,customer_id,issued_at,history_xid,payment_date,'payment',payment_date,method
       from customer_payment where cancelled_at is null`,
     sorts: { date: "activity_date" },
     defaultSort: "date",
     defaultOrder: "desc",
-    tieBreaker: "kind desc,id",
-    itemExpression: `to_jsonb(entry) || case when kind='sale' then jsonb_build_object('sale',
+    history: true,
+    tieBreaker: "issued_at desc nulls last,kind desc,id",
+    itemExpression: `(to_jsonb(entry)-'history_xid') || case when kind='sale' then jsonb_build_object('sale',
       (select to_jsonb(detail) from (${saleSql}) detail where detail.id=entry.id))
       else jsonb_build_object('payment',(select to_jsonb(detail) from (${paymentSql}) detail where detail.id=entry.id)) end`,
     map: (row) =>
@@ -357,6 +363,7 @@ for (const [resource, config] of Object.entries(configs)) {
         : config.sql;
       if (resource === 'stock-adjustments' && filters.from && filters.to && filters.from > filters.to) throw badRequest('invalid_date_range');
       if (filters.sort && !input.sortOrder) input.sortOrder = filters.sort;
+      const direction = input.sortOrder ?? config.defaultOrder ?? "asc";
       for (const key of config.required ?? [])
         if (!filters[key]) throw badRequest(`missing_${key}`);
       const params: unknown[] = [];
@@ -407,8 +414,11 @@ for (const [resource, config] of Object.entries(configs)) {
       }
       const pageOptions = {
         ...config,
+        tieBreaker: config.history ? config.tieBreaker?.replace("desc nulls last", `${direction} nulls last`) : config.tieBreaker,
         sorts: includeBalance ? { ...config.sorts, current_balance: "current_balance" } : config.sorts,
         input,
+        historySnapshot: config.history ? input.historySnapshot : undefined,
+        history: config.history,
         params,
         sql: `select * from (${sourceSql}) dataset ${conditions.length ? `where ${conditions.join(" and ")}` : ""}`,
       };

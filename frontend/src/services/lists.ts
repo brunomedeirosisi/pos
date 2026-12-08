@@ -10,6 +10,9 @@ export type Page<T> = {
   items: T[];
   summary?: unknown;
   pagination: PaginationMeta;
+  historySnapshot?: string;
+  pendingItems?: number;
+  timeZone?: string;
 };
 export type ListFilters = Record<string, string | number | boolean | undefined>;
 export type PageInput = {

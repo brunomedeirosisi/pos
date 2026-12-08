@@ -8,6 +8,14 @@ node infra/test-disposable.mjs --docker --images --backups --seeds
 
 Verified with Docker Engine 29.8.0 / Compose 5.5.1. The runner overlay uses Compose's `!reset` tag. The host Node process orchestrates Docker and sends image smoke requests; test suites and their npm dependencies execute in containers. No host npm or host `node_modules` is required in `--docker` mode.
 
+## Chronological history synchronization validation (2026-12-08)
+
+The final backend/frontend Docker runners passed **1,189 tests and controls**: 241 backend unit tests, 401 PostgreSQL/Redis integrations, 4 regressions, 7 measurement controls and 536 frontend tests. Both workspaces passed lint, lint-rule canaries, typechecks and production builds with `TZ=America/Sao_Paulo`. The 63 date/synchronization UI cases also passed separately in UTC and Pacific/Auckland. API and frontend runtime images built successfully; the API image passed all **12 real backup/restore checks**, including foreign-cluster insertion metadata rebasing without changing issue instants. [Successful Docker evidence](test-evidence/history-synchronization-docker-20261208.log.gz).
+
+The 38 added cases cover full-precision ordering/UUID ties, all five financial history resources, independent cookie sessions, simultaneous payments, real checkout/cancellation/reversal, committed versus rolled-back/late-committing transactions, insertion-stable paging, filtered pending counts, restricted/revoked access, invalid snapshot tokens, idempotent migration, 2,000 synthetic payments, PT-BR/EN, preserved DOM/drafts/modals/scroll, focus/visibility/reconnection, stale responses, shared requests and cleanup. Existing money, receipts, reports and catalog suites remain passing. See [architecture, API, compatibility and deployment](history-synchronization.md).
+
+Reproduce with the same `pos-phase0-tests` runner build/start/run/down commands below. After the workspace runners finish, use the [restore image command](#restore-validation) or the equivalent `api node restore-image-check.mjs` invocation with `ENABLE_DATABASE_RESTORE=true` and the script mounted read-only. All data and backup volumes are disposable. Application services/data were not changed. No seed or dependency update was needed. Agent/installer and benchmark seed suites were not repeated. UI interactions were exercised in jsdom; physical browser validation was not performed. Existing React server-render warnings and the Vite bundle-size advisory remain non-failing.
+
 ## Payments dashboard validation (2026-11-17)
 
 The final backend/frontend Docker runners passed **1,151 tests and controls**: 241 backend unit tests, 383 PostgreSQL/Redis integrations, 4 regressions, 7 measurement controls and 516 frontend tests. Lint, lint-rule canaries, typechecks and production builds passed with `TZ=America/Sao_Paulo`. [Successful Docker evidence](test-evidence/dashboard-payments-docker-20261117.log.gz).

@@ -1,0 +1,50 @@
+{
+    "windowsInstallerChecks":  137,
+    "httpsChecks":  15,
+    "backupSupervisorContracts":  4,
+    "physicalPrinting":  "simulated",
+    "stockInterfaceLanguagesVerified":  [
+                                            "PT-BR",
+                                            "EN"
+                                        ],
+    "passed":  true,
+    "runtimeImagesMatchSmokeEvidence":  true,
+    "recoveryChecks":  12,
+    "packages":  [
+                     {
+                         "version":  "1.0.0-store.6",
+                         "sizeBytes":  286219853,
+                         "codeSigned":  false,
+                         "sourceWasDirty":  true,
+                         "zipContentHashesVerified":  true,
+                         "stockGuidesVerified":  true,
+                         "builtAtUtc":  "2026-12-08T17:08:25.4406586Z",
+                         "sourceScriptsVerified":  true,
+                         "mode":  "Principal",
+                         "path":  "artifacts/POS-Loja-1.0.0-store.6.zip",
+                         "filesVerified":  34,
+                         "documentationVerified":  true,
+                         "sourceHead":  "d4d6f73acd4a1b37051aa5906042180ddc56e66c",
+                         "sha256":  "4973c6d5050ca96ca2ab847e39697ce49c2aefaf9e25b7c26a772eb0a7c06884"
+                     },
+                     {
+                         "version":  "1.0.0-store.6",
+                         "sizeBytes":  35073291,
+                         "codeSigned":  false,
+                         "sourceWasDirty":  true,
+                         "zipContentHashesVerified":  true,
+                         "stockGuidesVerified":  true,
+                         "builtAtUtc":  "2026-12-08T17:08:14.6171807Z",
+                         "sourceScriptsVerified":  true,
+                         "mode":  "Cloud",
+                         "path":  "artifacts/POS-Nuvem-1.0.0-store.6.zip",
+                         "filesVerified":  23,
+                         "documentationVerified":  true,
+                         "sourceHead":  "d4d6f73acd4a1b37051aa5906042180ddc56e66c",
+                         "sha256":  "412325bf71b412d3a4dcfff09f5f32556de75e2eadac17aefb7e30821fd818f5"
+                     }
+                 ],
+    "atUtc":  "2026-12-08T17:14:04.5211051Z",
+    "sqlAndApiContractMatchCurrentSource":  true,
+    "applicationContainersPreserved":  true
+}

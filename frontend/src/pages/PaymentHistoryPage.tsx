@@ -1,3 +1,5 @@
+import { HistorySyncStatus } from "../components/ui/HistorySyncStatus";
+import { HistoryDate } from "../components/ui/HistoryDate";
 import { DateInput } from "../components/ui/DateInput";
 import { useListQuery, useListState } from "../hooks/useListQuery";
 import { ListPagination } from "../components/ui/Pagination";
@@ -15,7 +17,7 @@ import {
   type PaymentHistoryEntry,
 } from "../services/paymentHistory";
 import { formatCurrencyBrl } from "../utils/number";
-import { formatDateDdMmYyyy } from "../utils/date";
+
 import { ApiError } from "../api";
 import { SearchableSelect } from "../components/ui/SearchableSelect";
 
@@ -53,6 +55,8 @@ export function PaymentHistoryPage(): JSX.Element {
   const payments = useListQuery<PaymentHistoryEntry>({
     queryKey: ["payments-history", debounced.filters],
     resource: "payments",
+    live: true,
+    paused: Boolean(toCancel),
     filters: queryFilters,
     enabled: canRead && !dateRangeInvalid && !debouncedDateRangeInvalid,
   });
@@ -189,6 +193,7 @@ export function PaymentHistoryPage(): JSX.Element {
       {dateRangeInvalid && (
         <p role="alert">{t("paymentHistory.invalidDates")}</p>
       )}
+      <HistorySyncStatus sync={payments.sync} />
       <div className="table-wrapper" aria-busy={payments.isFetching}>
         <table className="table">
           <thead>
@@ -241,7 +246,7 @@ export function PaymentHistoryPage(): JSX.Element {
             {!dateRangeInvalid &&
               rows.map((payment) => (
                 <tr key={payment.id}>
-                  <td>{formatDateDdMmYyyy(payment.payment_date)}</td>
+                  <td><HistoryDate date={payment.payment_date} issuedAt={payment.issued_at} timeZone={payments.timeZone} /></td>
                   <td>{payment.customer_name}</td>
                   <td>{payment.received_by_name ?? "—"}</td>
                   <td>{formatCurrencyBrl(payment.amount)}</td>

@@ -1,0 +1,20 @@
+{
+    "checks":  [
+                   "daily scheduler creates one real pg_dump archive and replica across simultaneous workers",
+                   "password and confirmation remain mandatory",
+                   "active application writes prevent cutover",
+                   "foreign uploaded SQL is rejected before execution",
+                   "SQL failure rolls back schema replacement atomically",
+                   "real HTTP restore retains durable journal, target and recovery snapshot; revokes sessions",
+                   "native backup restores individual seller links and stable account identities",
+                   "restore preserves installation schedule and durable automatic execution history",
+                   "native backup restores immutable after-sale customer balance and effective selling price",
+                   "restore rebases foreign-cluster history membership and preserves real issue instants",
+                   "post-cutover fault recovers the pre-restore database and reports rollback",
+                   "interrupted recovery keeps maintenance and pins until exclusive startup rollback"
+               ],
+    "fixture":  null,
+    "version":  "1.0.0-store.6",
+    "image":  "sha256:85910f0b3a73663342a4742e503f21bac654d56a20a561a274bf6c83d66ab2e1",
+    "passed":  true
+}

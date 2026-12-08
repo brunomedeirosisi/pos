@@ -4,7 +4,7 @@ Para servidor na internet, siga [NUVEM.md](NUVEM.md): o pacote POS-Nuvem conecta
 
 Para um ensaio temporário do checkout local pela internet, consulte [TESTE-INTERNET.md](TESTE-INTERNET.md): comandos em uma linha, duas janelas PowerShell, certificado, CORS, recuperação dos serviços e encerramento. Esse roteiro usa o Compose da raiz do projeto; os comandos do Principal instalado são diferentes.
 
-Este guia cobre o instalador Windows do POS 1.0.0-store.5: **Caixa 1 Principal**, com aplicação/banco/impressora, e **Caixa 2 Terminal**, que acessa pelo navegador. O pacote inclui um executável de entrada e arquivos auxiliares; extraia o ZIP inteiro. O executável não funciona isolado.
+Este guia cobre o instalador Windows do POS 1.0.0-store.6: **Caixa 1 Principal**, com aplicação/banco/impressora, e **Caixa 2 Terminal**, que acessa pelo navegador. O pacote inclui um executável de entrada e arquivos auxiliares; extraia o ZIP inteiro. O executável não funciona isolado.
 
 A instalação fica pronta para homologação da infraestrutura. Antes de vendas reais, conclua os controles de crédito/cliente inativo, estoque não negativo e recuperação operacional pendentes no roadmap. “Instalação concluída” não certifica essas regras de negócio nem a saída física da impressora.
 
@@ -24,7 +24,7 @@ No Caixa 2: navegador, acesso à rede e o pacote Terminal-POS recebido do Caixa 
 Receba o ZIP e seu SHA256 por um canal confiável. Confira o hash antes de extrair:
 
 ```powershell
-Get-FileHash ./POS-Loja-1.0.0-store.5.zip -Algorithm SHA256
+Get-FileHash ./POS-Loja-1.0.0-store.6.zip -Algorithm SHA256
 ```
 
 Compare com o valor fornecido pelo responsável pela versão. O build local padrão não possui assinatura digital do instalador; o runtime Node incluído tem sua assinatura e checksum verificados no build. Não desative antivírus/SmartScreen para contornar um pacote desconhecido. Uma distribuição comercial deve usar certificado de assinatura confiável.
@@ -58,7 +58,7 @@ Se houver erro, leia a mensagem e preserve os arquivos/dados. Executar novamente
 4. O instalador confia no certificado somente para o usuário atual, confere a identidade UUID da loja via HTTPS e cria o atalho **POS Loja**.
 5. Abra o atalho e entre com um usuário autorizado. Crie contas individuais no cadastro de usuários para os operadores; evite compartilhar a senha do administrador.
 
-O pacote Terminal não contém senha do banco, tokens de agente, segredo de sessão ou imagens Docker. Inclui runtime Node e worker para o modo opcional com impressora; sua credencial é criada e protegida localmente durante o pareamento. Não copie a pasta completa `POSStore`, `secrets.bin` ou as chaves da autoridade certificadora para o Caixa 2.
+O pacote `1.0.0-store.6` permite atualizar o Principal a partir de `1.0.0-store.5`. Inclui análises de pagamentos e históricos com sincronização automática. A API aplica as migrações ao iniciar; reserve uma janela de manutenção para preencher metadados e criar índices. Valores e datas comerciais anteriores são preservados. Para versões anteriores, avance pelos pacotes compatíveis até store.5. O cliente Nuvem conecta-se ao servidor existente.
 
 ## 4. Rotina de abertura e fechamento
 
@@ -147,7 +147,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $posTools 'At
 
 O atualizador faz backup antes da troca, verifica imagens e saúde e preserva a versão anterior e os volumes. Se a atualização falhar após possível migração, não volta automaticamente o banco nem a imagem antiga: bloqueia o reinício para diagnóstico/recuperação assistida.
 
-O pacote `1.0.0-store.5` declara atualização a partir de `1.0.0-store.4` e inclui estoque atual, estoque inicial no cadastro, reconciliação de saldos importados e ajustes manuais com histórico auditado. As duas novas migrações são aplicadas pela API ao iniciar, preservando movimentos anteriores e concedendo a permissão de ajuste ao Gerente padrão. A agenda de backup existente é preservada; em uma instalação nova, habilite o backup diário na aplicação. Para versões anteriores, siga as etapas de atualização dos pacotes compatíveis até store.4 antes de aplicar store.5. O cliente Nuvem não atualiza a aplicação do servidor.
+O pacote `1.0.0-store.6` declara atualização a partir de `1.0.0-store.4` e inclui estoque atual, estoque inicial no cadastro, reconciliação de saldos importados e ajustes manuais com histórico auditado. As duas novas migrações são aplicadas pela API ao iniciar, preservando movimentos anteriores e concedendo a permissão de ajuste ao Gerente padrão. A agenda de backup existente é preservada; em uma instalação nova, habilite o backup diário na aplicação. Para versões anteriores, siga as etapas de atualização dos pacotes compatíveis até store.4 antes de aplicar store.5. O cliente Nuvem não atualiza a aplicação do servidor.
 
 Para retirar a inicialização automática e a regra HTTPS sem excluir dados:
 

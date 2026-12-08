@@ -3,6 +3,9 @@ import {
   useListState,
   type ListControls,
 } from "../../../hooks/useListQuery";
+import { HistorySyncStatus } from "../../../components/ui/HistorySyncStatus";
+import { HistoryDate } from "../../../components/ui/HistoryDate";
+import { formatDateTimeDdMmYyyy } from "../../../utils/date";
 import { ListPagination } from "../../../components/ui/Pagination";
 import type { ListFilters } from "../../../services/lists";
 import React from "react";
@@ -16,6 +19,7 @@ import { formatCurrency, formatDate } from "./constants";
 
 type CustomerSalesSectionProps = {
   customerId: string;
+  paused?: boolean;
   paymentFilters: ListFilters;
   salesControls: ListControls;
   paymentsControls: ListControls;
@@ -86,6 +90,8 @@ export function CustomerSalesSection(
     payment?: CustomerPayment;
   }>({
     resource: "customer-activity",
+    live: true,
+    paused: props.paused,
     queryKey: ["customer-activity", props.customerId, props.paymentFilters],
     stateKey: `customer-${props.customerId}-timeline`,
     filters: { customer_id: props.customerId, ...props.paymentFilters },
@@ -155,7 +161,7 @@ export function CustomerSalesSection(
 
     return sales.map((sale) => (
       <tr key={sale.id}>
-        <td>{formatDate(sale.emission_date)}</td>
+        <td><HistoryDate date={sale.emission_date} issuedAt={sale.issued_at} timeZone={props.salesControls.timeZone} /></td>
         <td>{sale.order_number ?? "-"}</td>
         <td>{sale.seller_name ?? "-"}</td>
         <td>
@@ -225,7 +231,7 @@ export function CustomerSalesSection(
 
     return payments.map((payment) => (
       <tr key={payment.id}>
-        <td>{formatDate(payment.payment_date)}</td>
+        <td><HistoryDate date={payment.payment_date} issuedAt={payment.issued_at} timeZone={props.paymentsControls.timeZone} /></td>
         <td>{formatCurrency(payment.amount)}</td>
         <td>{paymentMethodLabels[payment.method]}</td>
         <td>{payment.received_by_name ?? "-"}</td>
@@ -254,7 +260,7 @@ export function CustomerSalesSection(
         entries.push({
           id: `sale-${sale.id}`,
           sortAt: resolveSortDate(sale.emission_date),
-          dateLabel: formatDate(sale.emission_date),
+          dateLabel: sale.issued_at ? formatDateTimeDdMmYyyy(sale.issued_at, "-", activity.timeZone, true) : `${formatDate(sale.emission_date)} (${t("historySync.unknownTime")})`,
           typeLabel: t("customers.timelineTypePurchase"),
           details: `${t("customers.purchaseOrder")}: ${sale.order_number ?? "-"} | ${t("customers.purchaseSeller")}: ${
             sale.seller_name ?? "-"
@@ -269,7 +275,7 @@ export function CustomerSalesSection(
 
     timelinePayments.forEach((payment) => {
       const activityAt = payment.payment_date ?? payment.created_at;
-      const dateLabel = formatDate(payment.payment_date ?? payment.created_at);
+      const dateLabel = payment.issued_at ? formatDateTimeDdMmYyyy(payment.issued_at, "-", activity.timeZone, true) : `${formatDate(payment.payment_date)} (${t("historySync.unknownTime")})`;
 
       entries.push({
         id: `payment-${payment.id}`,
@@ -293,6 +299,7 @@ export function CustomerSalesSection(
     });
   }, [
     activity.data,
+    activity.timeZone,
     canReadSales,
     paymentMethodLabels,
     purchaseStatusTexts,
@@ -353,6 +360,7 @@ export function CustomerSalesSection(
       <div className="card-header">
         <h3>{t("customers.customerHistory")}</h3>
       </div>
+      <HistorySyncStatus sync={activeTab === "timeline" ? activity.sync : activeTab === "payments" ? props.paymentsControls.sync : props.salesControls.sync} />
       <div
         className="history-tabs"
         role="tablist"
