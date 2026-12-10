@@ -77,6 +77,7 @@ export function SaleReceiptPage(): JSX.Element {
   }
 
   const receipt = receiptQuery.data;
+  const receiptLines = receipt.plain_text.split("\n");
 
   return (
     <div className="printable-page">
@@ -97,7 +98,31 @@ export function SaleReceiptPage(): JSX.Element {
         </button>
       </div>
       <div className="printable-card matrix-receipt-card">
-        <pre className="matrix-receipt-text">{receipt.plain_text}</pre>
+        <pre className="matrix-receipt-text">
+          {receiptLines.map((line, index) => {
+            const separator = /^-+$/.test(line.trim());
+            const itemValues = /^\s+\d/.test(line);
+            const centered = index === 0 || (/^\s+/.test(line) && !itemValues);
+            const className = separator
+              ? "matrix-receipt-separator"
+              : itemValues
+                ? "matrix-receipt-line matrix-receipt-item-values"
+                : centered
+                  ? "matrix-receipt-line matrix-receipt-center"
+                  : "matrix-receipt-line";
+
+            return (
+              <React.Fragment key={index}>
+                {line && (
+                  <span className={className} aria-hidden={separator || undefined}>
+                    {line}
+                  </span>
+                )}
+                {index < receiptLines.length - 1 ? "\n" : null}
+              </React.Fragment>
+            );
+          })}
+        </pre>
       </div>
     </div>
   );

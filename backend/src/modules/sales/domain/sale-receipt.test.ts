@@ -50,10 +50,9 @@ describe("mapSaleReceipt", () => {
         locale,
       );
       expect(receipt.plain_text).toMatch(
-        locale === "en" ? /Date\s+29\/02\/2024/ : /Data\s+29\/02\/2024/,
-      );
-      expect(receipt.plain_text).toMatch(
-        locale === "en" ? /Time\s+--:--/ : /Hora\s+--:--/,
+        locale === "en"
+          ? /Date\/time: 29\/02\/2024 --:--/
+          : /Data e hora: 29\/02\/2024 --:--/,
       );
       expect(receipt.sale.paid_at).toBe("2026-06-18T14:35:00.000Z");
     },
@@ -73,7 +72,9 @@ describe("mapSaleReceipt", () => {
       );
       expect(receipt.plain_text).toContain("04/11/2018");
       expect(receipt.plain_text).toMatch(
-        locale === "en" ? /Time\s+--:--/ : /Hora\s+--:--/,
+        locale === "en"
+          ? /Date\/time: 04\/11\/2018 --:--/
+          : /Data e hora: 04\/11\/2018 --:--/,
       );
     },
   );
@@ -97,6 +98,14 @@ describe("mapSaleReceipt", () => {
     expect(receipt.plain_text).toContain("Troco");
     expect(receipt.plain_text).toContain("Total compra");
     expect(receipt.plain_text).toContain("A vista");
+    expect(receipt.plain_text.split("\n")[0].trim()).toBe("Magazine Medeiros");
+    expect(receipt.plain_text).not.toContain("Rua Principal");
+    expect(receipt.plain_text).not.toContain("00.000.000/0000-00");
+    expect(receipt.plain_text).not.toContain("CLI-10");
+    expect(receipt.plain_text).toContain("Codigo: REC-12345678\n");
+    expect(receipt.plain_text).toContain("Vendedor: Joao\n");
+    expect(receipt.plain_text).toContain("Forma pgto: À vista\n");
+    expect(receipt.plain_text).toContain("Valor pago: R$ 120,00\n");
   });
 
   it("builds an english receipt with translated headings", () => {
@@ -113,6 +122,12 @@ describe("mapSaleReceipt", () => {
     expect(receipt.plain_text).toContain("SALES RECEIPT");
     expect(receipt.plain_text).toContain("Amount paid");
     expect(receipt.plain_text).toContain("Order total");
+    expect(receipt.plain_text).not.toContain("Main Street");
+    expect(receipt.plain_text).not.toContain("CLI-10");
+    expect(receipt.plain_text).toContain("Code: REC-12345678\n");
+    expect(receipt.plain_text).toContain("Seller: Joao\n");
+    expect(receipt.plain_text).toContain("Payment: Cash\n");
+    expect(receipt.plain_text).toContain("Amount paid: BRL 120.00\n");
   });
 });
 

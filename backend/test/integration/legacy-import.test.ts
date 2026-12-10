@@ -415,7 +415,7 @@ describe('isolated legacy import attempts with real PostgreSQL and DBFs', () => 
           expect(receipt.status).toBe(200);
           expect(receipt.body.sale).toMatchObject({ emission_date: '2018-11-04', paid_at: null });
           expect(receipt.body.plain_text).toContain('04/11/2018');
-          expect(receipt.body.plain_text).toMatch(locale === 'en' ? /Time\s+--:--/ : /Hora\s+--:--/);
+          expect(receipt.body.plain_text).toMatch(locale === 'en' ? /Date\/time: 04\/11\/2018 --:--/ : /Data e hora: 04\/11\/2018 --:--/);
         }
       }
       const previousDay = await request(app).get(`/sales?customer_id=${customerId}&from=2018-11-03&to=2018-11-03`);

@@ -124,6 +124,10 @@ npm start
 
 ## Layout decisions for Epson LX-300+
 
+- The printed company header contains only the centered store name. Address and tax ID remain in the API metadata.
+- Only the receipt code (`REC-…`) is printed; the customer is identified by name, without the additional customer code.
+- Date/time, receipt code, seller, payment method and amount paid use compact `Label: value` lines. Unknown historical times remain `--:--`.
+- Browser printing scales the monospace text to the available receipt width and renders separators as dashed rules that fill that width without wrapping. Direct/queued text output retains 40-character separator lines.
 - Text-only output
 - Monospace receipt body
 - Visual separators with hyphen lines

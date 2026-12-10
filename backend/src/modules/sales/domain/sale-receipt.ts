@@ -38,10 +38,8 @@ const receiptLabels = {
   "pt-BR": {
     title: "RECIBO DE VENDA",
     receiptCode: "Codigo",
-    date: "Data",
-    time: "Hora",
+    dateTime: "Data e hora",
     customer: "Cliente",
-    customerCode: "Codigo",
     taxId: "Documento",
     seller: "Vendedor",
     paymentTerm: "Condicao",
@@ -65,10 +63,8 @@ const receiptLabels = {
   en: {
     title: "SALES RECEIPT",
     receiptCode: "Code",
-    date: "Date",
-    time: "Time",
+    dateTime: "Date/time",
     customer: "Customer",
-    customerCode: "Code",
     taxId: "Tax ID",
     seller: "Seller",
     paymentTerm: "Payment term",
@@ -163,11 +159,7 @@ function centerText(value: string): string {
 function labelValueLine(label: string, value: string): string {
   const safeLabel = trimText(label, RECEIPT_WIDTH - 1);
   const safeValue = trimText(value, RECEIPT_WIDTH - 1);
-  const spaces = Math.max(
-    1,
-    RECEIPT_WIDTH - safeLabel.length - safeValue.length,
-  );
-  return `${safeLabel}${" ".repeat(spaces)}${safeValue}`;
+  return `${safeLabel}: ${safeValue}`;
 }
 
 function buildItemsLines(
@@ -228,21 +220,12 @@ function buildPlainText(
 
   const lines = [
     centerText(receipt.company.name),
-    centerText(receipt.company.address),
-    centerText(receipt.company.tax_id),
     RECEIPT_SEPARATOR,
     centerText(labels.title),
     labelValueLine(labels.receiptCode, receipt.sale.code),
-    labelValueLine(labels.date, timestamp.date),
-    labelValueLine(labels.time, timestamp.time),
+    labelValueLine(labels.dateTime, `${timestamp.date} ${timestamp.time}`),
     labelValueLine(labels.customer, customerName),
   ];
-
-  if (receipt.customer?.legacy_code) {
-    lines.push(
-      labelValueLine(labels.customerCode, receipt.customer.legacy_code),
-    );
-  }
 
   if (receipt.customer?.cpf) {
     lines.push(labelValueLine(labels.taxId, receipt.customer.cpf));

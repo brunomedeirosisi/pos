@@ -1223,15 +1223,41 @@ textarea:disabled {
 
 .matrix-receipt-card {
   padding: 18px;
+  container-type: inline-size;
 }
 
 .matrix-receipt-text {
   margin: 0;
-  white-space: pre-wrap;
+  white-space: normal;
   font-family: "Courier New", Courier, monospace;
-  font-size: 0.92rem;
+  font-size: clamp(10px, 4.5cqi, 0.92rem);
   line-height: 1.28;
   color: #111827;
+}
+
+.matrix-receipt-line {
+  display: block;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+
+.matrix-receipt-center {
+  text-align: center;
+}
+
+.matrix-receipt-item-values {
+  white-space: pre;
+}
+
+.matrix-receipt-separator {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  border-top: 1px dashed currentColor;
+  font-size: 0;
+  line-height: 0;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .text-right {
